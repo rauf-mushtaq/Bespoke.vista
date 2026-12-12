@@ -598,11 +598,6 @@ AI_ASSISTANT_CARE = ("AI Enquiry Assistant: care", "£149", "per month · ex VAT
                       "Up to 1 hour of changes a month", "Monthly summary of enquiries handled"],
                      "One-month minimum, then 30 days' notice. AI usage and software licences are paid by you, usually £5–£30 a month.")
 
-# Membership and CPD platforms: custom builds for associations and societies, scoped after a paid discovery.
-MEMBER_PLATFORM = ("Membership and CPD Platform Discovery", "£950", "fixed price · ex VAT",
-                   ["Review of your current website, membership database and renewals", "Requirements for directory, member area, renewals and CPD records",
-                    "Options compared: your current platform versus alternatives, with full running costs", "Fixed quote and plan for the build"],
-                   "For professional associations, societies and training bodies. The £950 is credited against the build if you go ahead within 30 days.")
 
 CONTENT = ("content", "Content Creation", "For businesses and founders who need to show up consistently online",
            "Social posts, articles and newsletters planned, written and designed for you each month. AI-assisted drafting, always edited by a person and approved by you.",
@@ -1546,7 +1541,6 @@ pricing = f"""    <section class="page-hero">
           <a class="pl-row reveal" href="websites-apps.html#website"><h3>Business Website and Website Care</h3><p>A clear, fast website, then hosting and updates.</p><span class="p">From £1,495 · £49/month</span><span class="t">See details →</span></a>
           <a class="pl-row reveal" href="websites-apps.html#website-check"><h3>Website Health Check and Audit</h3><p>A free check with your top three fixes, or a full audit and action plan.</p><span class="p">Free · £195 audit</span><span class="t">See details →</span></a>
           <a class="pl-row reveal" href="websites-apps.html#ai-assistant"><h3>AI Enquiry Assistant</h3><p>Enquiries sorted, replies drafted for your approval and every lead logged.</p><span class="p">£1,950 set-up · £149/month</span><span class="t">See details →</span></a>
-          <a class="pl-row reveal" href="websites-apps.html#membership-platforms"><h3>Membership and CPD Platforms</h3><p>Directories, renewals, members' areas and CPD records for associations and societies.</p><span class="p">£950 discovery</span><span class="t">See details →</span></a>
           <a class="pl-row reveal" href="websites-apps.html#content"><h3>Content Creation</h3><p>Social posts, articles and newsletters every month.</p><span class="p">£295–£995/month</span><span class="t">See plans →</span></a>
         </div>
       </div>
@@ -3057,7 +3051,6 @@ wa_opts = "".join(f'<option value="{v}">{l}</option>' for v, l in [
     ("website", "Business Website (from £1,495)"), ("website-care", "Website Care (£49/month)"),
     ("website-check", "Free Website Health Check"), ("website-audit", "Website Audit and Action Plan (£195)"),
     ("ai-assistant", "AI Enquiry Assistant (£1,950 set-up, then £149/month)"),
-    ("member-platform", "Membership and CPD Platform Discovery (£950)"),
     ("content-starter", "Content Creation: Starter (£295/month)"), ("content-growth", "Content Creation: Growth (£595/month)"),
     ("content-leader", "Content Creation: Leader (£995/month)"), ("not-sure", "Not sure yet: please advise")])
 portal_href = lambda t: f"websites-apps.html?product={t.lower().replace(' + ', '-').replace(' ', '-')}#request"
@@ -3106,14 +3099,6 @@ wa = f"""    <section class="hero home-hero">
     <section class="sec">
       <div class="container">
 {product_block(PORTAL, extra='<p style="margin-top:10px" class="small">' + PORTAL_SETUP + '</p>', cta=lambda t: pay_cta("Member Portal", t, portal_href(t)))}
-        <div class="split" id="membership-platforms" style="margin-top:64px;align-items:center;scroll-margin-top:100px">
-          <div class="reveal">
-            {label("For associations and societies")}
-            <h2>Bigger membership body? <em class="ember">Start with a discovery.</em></h2>
-            <p>Professional associations, societies and training bodies usually need more than a club app: a public practitioner directory, member renewals, a members' area and CPD records. We scope it properly first, compare your current platform with the alternatives on full running cost, and then give you a fixed quote.</p>
-          </div>
-{offer_card(MEMBER_PLATFORM, "Request a Platform Discovery", "websites-apps.html?product=member-platform#request")}
-        </div>
       </div>
     </section>
 
