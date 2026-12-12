@@ -22,7 +22,7 @@ ROOT = Path(__file__).parent
 SITE = "Bespoke Vista"
 TAGLINE = "Bridging Strategy and Execution"
 BASE_URL = "https://www.bespokevista.co.uk/"
-CONTACT_EMAIL = "hello@bespokevista.co.uk"  # TODO: confirm this mailbox exists and is monitored
+CONTACT_EMAIL = "info@bespokevista.co.uk"
 
 # TODO: paste your Microsoft Bookings page URL. While empty, "Book a Managed Operations
 # Assessment" buttons go to the contact form with the assessment topic pre-selected.

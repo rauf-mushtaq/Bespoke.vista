@@ -72,7 +72,7 @@ assets/img/             logo, favicon
 
 ## Before going live — please confirm
 
-- **Email address**: `hello@bespokevista.co.uk` is a placeholder. Set `CONTACT_EMAIL` in `build.py`.
+- **Email address**: `info@bespokevista.co.uk`. Set `CONTACT_EMAIL` in `build.py`; every form and email link uses it.
 - **Forms**: without configuration, forms open the visitor's email app. To receive submissions directly,
   add a form-service URL (e.g. Formspree) to the `data-endpoint` attribute on the forms in `build.py`.
 - **Prices and terms**: all prices, tier contents, the annual "2 months free" offer, 30-day notice
