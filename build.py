@@ -279,8 +279,10 @@ def page(filename, title, description, body, schema=None, full_title=None):
   <meta property="og:image" content="{BASE_URL}assets/img/logo@2x.png">
   <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#F7F3EE">
+  <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
