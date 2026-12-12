@@ -577,6 +577,33 @@ WEBSITE_CARE = ("Website Care", "£49", "per month · ex VAT",
                 ["Hosting and security updates", "Up to 1 hour of changes a month", "Monthly check of links, forms and speed", "Next-working-day response"],
                 "Cancel with 30 days' notice. Included in the Portal + Website plans.")
 
+# Website checks: a free lead-in, then a paid audit credited against a build or care plan.
+WEBSITE_CHECK = ("Free Website Health Check", "Free", "for UK businesses, charities and clubs",
+                 ["Speed and mobile score", "Search basics: titles, descriptions and indexing", "Broken links and form checks",
+                  "Cookie and privacy-notice check", "Your top three fixes, in plain English"],
+                 "Sent by email within two working days. One check per organisation.")
+WEBSITE_AUDIT = ("Website Audit and Action Plan", "£195", "fixed price · ex VAT",
+                 ["Everything in the free check", "Accessibility review against WCAG 2.2 basics", "Security headers and software-update check",
+                  "Page-by-page search and content review", "Prioritised fix list with effort estimates", "30-minute call to walk through it"],
+                 "The £195 is credited in full against a Business Website or six months of Website Care.")
+
+# AI Enquiry Assistant: one productised automation for small businesses. A person approves replies by default.
+AI_ASSISTANT = ("AI Enquiry Assistant: set-up", "£1,950", "fixed price · ex VAT",
+                ["Website form and email enquiries read and sorted by type", "Draft replies written for you to approve before sending",
+                 "Each enquiry logged in your CRM or a shared spreadsheet", "Follow-up reminders scheduled automatically",
+                 "Set up in your Microsoft 365 or Google Workspace", "Testing, a short user guide and a data-protection note"],
+                "One enquiry workflow and up to two connected systems. Typically two to three weeks.")
+AI_ASSISTANT_CARE = ("AI Enquiry Assistant: care", "£149", "per month · ex VAT",
+                     ["Monitoring and fixes if something stops working", "Reply templates and categories tuned each month",
+                      "Up to 1 hour of changes a month", "Monthly summary of enquiries handled"],
+                     "One-month minimum, then 30 days' notice. AI usage and software licences are paid by you, usually £5–£30 a month.")
+
+# Membership and CPD platforms: custom builds for associations and societies, scoped after a paid discovery.
+MEMBER_PLATFORM = ("Membership and CPD Platform Discovery", "£950", "fixed price · ex VAT",
+                   ["Review of your current website, membership database and renewals", "Requirements for directory, member area, renewals and CPD records",
+                    "Options compared: your current platform versus alternatives, with full running costs", "Fixed quote and plan for the build"],
+                   "For professional associations, societies and training bodies. The £950 is credited against the build if you go ahead within 30 days.")
+
 CONTENT = ("content", "Content Creation", "For businesses and founders who need to show up consistently online",
            "Social posts, articles and newsletters planned, written and designed for you each month. AI-assisted drafting, always edited by a person and approved by you.",
            [("Starter", "Show up every week.", "£295",
@@ -727,20 +754,21 @@ OFFERS = [
     {"id": "sprints", "tier": "tier2", "name": "Specialist Sprints",
      "tag": "Senior hands-on delivery for urgent operational, technology or restructuring problems, without a full-time senior hire.",
      "format": "30- to 90-day fixed-outcome sprint", "price": "From £4,950", "per": "per sprint · ex VAT",
-     "ideal": "Stalled ERP or WMS rollouts, migrations, post-merger integration, automation rollouts, ISO 27001 or Cyber Essentials Plus preparation",
+     "ideal": "Stalled ERP or WMS rollouts, migrations, post-merger integration, automation rollouts, ISO 27001 or Cyber Essentials Plus preparation, property operations",
      "includes": ["Hands-on delivery by a senior practitioner, with no hand-off to juniors",
                   "Weekly milestones tied to agreed business outcomes",
                   "Knowledge transfer and handover to your team at the end"],
      "hook": "Need the change kept running afterwards? A delivery pod can take it on.",
      "cta": ("Scope a Specialist Sprint", "contact.html?topic=sprint")},
-    {"id": "toolkit", "tier": "tier3", "name": "Lean Operations and Automation Toolkit",
-     "tag": "Ready-to-use SOPs, supplier negotiation scripts and AI workflow templates for your own team.",
-     "format": "One-time licence, with an optional half-day set-up workshop", "price": "Early access", "per": "workshop £1,450 · ex VAT",
-     "ideal": "Lean teams with internal capacity who want proven frameworks without consulting day rates",
-     "includes": ["Software renewal and supplier negotiation scripts", "Offshore onboarding and QA scorecard templates",
-                  "AI prompt libraries and admin automation blueprints"],
-     "hook": "In development. Join the early-access list for launch pricing.",
-     "cta": ("Join the Toolkit Early-Access List", "contact.html?topic=toolkit")},
+    {"id": "toolkit", "tier": "tier3", "name": "Delivery and Operations Template Library",
+     "tag": "The project, analysis and SOP templates we use on client work, ready for your own team.",
+     "format": "Downloadable Word and Excel packs, one-time licence", "price": "From £49", "per": "per pack · full library £129 · ex VAT",
+     "ideal": "Lean teams and in-house project managers who want proven templates without consulting day rates",
+     "includes": ["Project pack: initiation document, plan, RAID log, status report and business case",
+                  "Analysis pack: requirements, user stories, process map, traceability matrix and UAT log",
+                  "Operations pack: SOP, work instruction, KPI scorecard and supplier review templates"],
+     "hook": "Launching soon. Reserve now at launch prices; nothing is charged until your packs are ready. Optional half-day set-up workshop £895.",
+     "cta": ("Reserve the Template Library", "contact.html?topic=toolkit")},
     {"id": "fractional", "tier": "tier3", "name": "Fractional Operations and Transformation Lead",
      "tag": "Senior operational leadership, part-time.",
      "format": "Monthly retainer, 1 or 2 days a week", "price": "From £4,500", "per": "per month · ex VAT",
@@ -1190,6 +1218,7 @@ SPRINT_EXAMPLES = [
     ("Workflow automation rollout", "Finance, onboarding, dispatch or reporting workflows automated in Microsoft 365 and Power Automate, with human approval points.", "£5,000–£15,000", "30–60 days"),
     ("Migration or post-merger integration", "Systems, data and teams brought together without losing operational control.", "From £7,500 per 30 days", "30–90 days"),
     ("Operating-model redesign", "How the organisation should work after the change: roles, processes, governance and a transition plan.", "£7,500–£15,000", "30–45 days"),
+    ("Property operations reset", "For letting agents, property managers and portfolio landlords: maintenance workflows, compliance-date tracking (gas, electrical, EPC), tenant communications and portfolio reporting set up and handed over.", "From £4,950", "30–45 days"),
 ]
 POD_TYPES = [
     ("PMO pod (PMO-in-a-Box)", "Governance, RAID and portfolio reporting.", "From £1,950/month", "pricing.html#pmo"),
@@ -1256,6 +1285,8 @@ services = f"""    <section class="page-hero">
             <p>Practical digital tools for clubs, schools, studios and small businesses, proven at EmptyHands.</p>
             <p class="mini-price"><span>Business Website</span><b>from £1,495</b></p>
             <p class="mini-price"><span>Member Portal</span><b>from £99/month</b></p>
+            <p class="mini-price"><span>AI Enquiry Assistant</span><b>£1,950 set-up</b></p>
+            <p class="mini-price"><span>Website Health Check</span><b>free</b></p>
             <a class="text-link" href="websites-apps.html">See Websites, Apps and Content →</a>
           </article>
         </div>
@@ -1265,7 +1296,7 @@ services = f"""    <section class="page-hero">
 {cta()}"""
 
 page("services.html", "Services",
-     "Bespoke Vista services in three tiers: Cost-Leakage Audit and Offshoring Readiness Blueprint, managed delivery pods and specialist sprints, and a toolkit and fractional operations lead.",
+     "Bespoke Vista services in three tiers: Cost-Leakage Audit and Offshoring Readiness Blueprint, managed delivery pods and specialist sprints, and a template library and fractional operations lead.",
      services, schema=[svc_schema(o["name"], o["tag"], o["price"].replace("From ", "").replace("£", "").replace(",", "") if o["price"][0] in "£F" else None) for o in OFFERS])
 
 # ============================================================== DELIVERY MODEL (managed-teams.html)
@@ -1445,7 +1476,7 @@ pricing = f"""    <section class="page-hero">
             </tbody>
           </table>
         </div>
-        <p class="small muted" style="margin-top:14px">Cost-Leakage Audit and Offshoring Readiness Blueprint fees are credited in full if you go ahead within 30 days. The toolkit is in development.</p>
+        <p class="small muted" style="margin-top:14px">Cost-Leakage Audit and Offshoring Readiness Blueprint fees are credited in full if you go ahead within 30 days. Template Library packs are reserved now and charged only when ready.</p>
       </div>
     </section>
 
@@ -1494,7 +1525,7 @@ pricing = f"""    <section class="page-hero">
       <div class="container">
         <div class="head">
           <div>{label("Tier 3 · Fractional and self-serve")}<h2>Senior leadership, <em class="ember">part-time.</em></h2></div>
-          <p>For growing businesses that need operational oversight without a full-time executive. The Lean Operations and Automation Toolkit is in development; <a href="contact.html?topic=toolkit">join the early-access list</a>.</p>
+          <p>For growing businesses that need operational oversight without a full-time executive. Prefer to do it yourself? The <a href="services.html#toolkit">Delivery and Operations Template Library</a> starts at £49 a pack.</p>
         </div>
         <div class="grid g2">
 {price_card(FRACTIONAL_TIERS[0], "Enquire About Fractional Support", "contact.html?topic=fractional")}
@@ -1513,6 +1544,9 @@ pricing = f"""    <section class="page-hero">
           <a class="pl-row reveal" href="virtual-consultancy.html"><h3>Virtual Consultancy</h3><p>A senior consultant and a coordinator manage a work package online. Two-week trial, then monthly plans.</p><span class="p">£950 trial · from £1,450/month</span><span class="t">See plans →</span></a>
           <a class="pl-row reveal" href="websites-apps.html#portal"><h3>Member Portal</h3><p>The member app built for EmptyHands, for clubs, schools and studios.</p><span class="p">£99–£299/month</span><span class="t">See plans →</span></a>
           <a class="pl-row reveal" href="websites-apps.html#website"><h3>Business Website and Website Care</h3><p>A clear, fast website, then hosting and updates.</p><span class="p">From £1,495 · £49/month</span><span class="t">See details →</span></a>
+          <a class="pl-row reveal" href="websites-apps.html#website-check"><h3>Website Health Check and Audit</h3><p>A free check with your top three fixes, or a full audit and action plan.</p><span class="p">Free · £195 audit</span><span class="t">See details →</span></a>
+          <a class="pl-row reveal" href="websites-apps.html#ai-assistant"><h3>AI Enquiry Assistant</h3><p>Enquiries sorted, replies drafted for your approval and every lead logged.</p><span class="p">£1,950 set-up · £149/month</span><span class="t">See details →</span></a>
+          <a class="pl-row reveal" href="websites-apps.html#membership-platforms"><h3>Membership and CPD Platforms</h3><p>Directories, renewals, members' areas and CPD records for associations and societies.</p><span class="p">£950 discovery</span><span class="t">See details →</span></a>
           <a class="pl-row reveal" href="websites-apps.html#content"><h3>Content Creation</h3><p>Social posts, articles and newsletters every month.</p><span class="p">£295–£995/month</span><span class="t">See plans →</span></a>
         </div>
       </div>
@@ -2035,6 +2069,7 @@ CASES = [
      "A traditional karate, Tai Chi, yoga and Shiatsu school, run since 2006 by our founder, with notices, homework, timetables and fee collection spread across messages, paper and cash.",
      "A new website (<a href=\"https://emptyhands.co.uk/\" rel=\"noopener\">emptyhands.co.uk</a>) and the EmptyHands Portal: an app students install on their phone for the dojo calendar, notices and messages from Sensei, homework, and fees by card or PayPal.",
      "Students and parents have the calendar, notices, homework and fees in one place, and the school takes payments online. This is our founder's own school, so it is where we test every feature first."),
+    # TODO: add the owner's property-management case studies here (letting, maintenance, compliance, portfolio reporting).
     ("property-recovery", "Business recovery", "Property business recovery", "Rental property business, Lahore",
      "A rental property business in Lahore with declining performance and operations that needed restoring and modernising.",
      "A practical turnaround: reviewing the business end to end, improving operations and tenant management, and modernising how it was run.",
@@ -2200,7 +2235,7 @@ TOPICS = [
     ("blueprint", "Offshoring Readiness Blueprint"),
     ("pod", "Managed Delivery Pod"),
     ("sprint", "Specialist Sprint"),
-    ("toolkit", "Lean Operations and Automation Toolkit (early access)"),
+    ("toolkit", "Delivery and Operations Template Library (reserve at launch price)"),
     ("fractional", "Fractional Operations and Transformation Lead"),
     ("automation", "Automation discovery or assessment"),
     ("ai-readiness", "AI readiness and adoption"),
@@ -3012,12 +3047,17 @@ WA_FAQ = [
     ("Can we move our existing website?", "Usually, yes. We review it first and quote the move as part of the Business Website price."),
     ("Do you use AI to write content?", "We use AI to help with drafting and ideas. A person edits every piece, and nothing is published without your approval."),
     ("What's the minimum term?", "Member Portal and Content Creation: one month, then 30 days' notice. Business Website is a fixed-price project."),
+    ("What does the free website health check involve?", "We run your site through standard speed, mobile, search and accessibility checks, look at it ourselves, and email you a short summary with your top three fixes within two working days. There's no obligation."),
+    ("Does the AI Enquiry Assistant reply to customers on its own?", "Not unless you want it to. By default it drafts each reply and a person approves it before it's sent. It runs in your own Microsoft 365 or Google account, so the enquiries stay with you."),
     ("Can we buy online?", "Where you see a Subscribe button, yes. Otherwise send a request and we'll confirm the set-up and send a payment link, usually within one working day."),
 ]
 wa_faq = "\n".join(f"          <details><summary>{q}</summary><p>{a}</p></details>" for q, a in WA_FAQ)
 wa_opts = "".join(f'<option value="{v}">{l}</option>' for v, l in [
     ("portal", "Member Portal (£99/month)"), ("portal-website", "Portal + Website (£179/month)"), ("portal-website-content", "Portal + Website + Content (£299/month)"),
     ("website", "Business Website (from £1,495)"), ("website-care", "Website Care (£49/month)"),
+    ("website-check", "Free Website Health Check"), ("website-audit", "Website Audit and Action Plan (£195)"),
+    ("ai-assistant", "AI Enquiry Assistant (£1,950 set-up, then £149/month)"),
+    ("member-platform", "Membership and CPD Platform Discovery (£950)"),
     ("content-starter", "Content Creation: Starter (£295/month)"), ("content-growth", "Content Creation: Growth (£595/month)"),
     ("content-leader", "Content Creation: Leader (£995/month)"), ("not-sure", "Not sure yet: please advise")])
 portal_href = lambda t: f"websites-apps.html?product={t.lower().replace(' + ', '-').replace(' ', '-')}#request"
@@ -3027,10 +3067,10 @@ wa = f"""    <section class="hero home-hero">
         <div>
           {label("Websites, apps and content · from £99 a month")}
           <h1>Your website, your members' app, <em class="ember">your content. Done for you.</em></h1>
-          <p class="lead">Practical digital tools for clubs, schools, studios and small businesses: a member app, a clear website and content every month. Proven first at EmptyHands, our founder's own school.</p>
+          <p class="lead">Practical digital tools for clubs, schools, studios and small businesses: a member app, a clear website, an AI assistant for your enquiries and content every month. Proven first at EmptyHands, our founder's own school.</p>
           <div class="hero-actions">
             {btn("See the Member Portal", "#portal", "btn-ember")}
-            {btn("See the EmptyHands Case Study", "#emptyhands", "btn-line", arrow=False)}
+            {btn("Get a Free Website Health Check", "#website-check", "btn-line", arrow=False)}
           </div>
           <p class="tagline-strong">Simple monthly plans. No long contracts.</p>
         </div>
@@ -3066,6 +3106,14 @@ wa = f"""    <section class="hero home-hero">
     <section class="sec">
       <div class="container">
 {product_block(PORTAL, extra='<p style="margin-top:10px" class="small">' + PORTAL_SETUP + '</p>', cta=lambda t: pay_cta("Member Portal", t, portal_href(t)))}
+        <div class="split" id="membership-platforms" style="margin-top:64px;align-items:center;scroll-margin-top:100px">
+          <div class="reveal">
+            {label("For associations and societies")}
+            <h2>Bigger membership body? <em class="ember">Start with a discovery.</em></h2>
+            <p>Professional associations, societies and training bodies usually need more than a club app: a public practitioner directory, member renewals, a members' area and CPD records. We scope it properly first, compare your current platform with the alternatives on full running cost, and then give you a fixed quote.</p>
+          </div>
+{offer_card(MEMBER_PLATFORM, "Request a Platform Discovery", "websites-apps.html?product=member-platform#request")}
+        </div>
       </div>
     </section>
 
@@ -3079,6 +3127,33 @@ wa = f"""    <section class="hero home-hero">
 {offer_card(WEBSITE, "Request a Website Quote", "websites-apps.html?product=website#request", "Fixed price", "featured")}
 {offer_card(WEBSITE_CARE, *pay_cta("Website Care", None, "websites-apps.html?product=website-care#request", "Request Website Care")[:2])}
         </div>
+      </div>
+    </section>
+
+    <section class="sec" id="website-check" style="scroll-margin-top:100px">
+      <div class="container">
+        <div class="head">
+          <div>{label("Website checks")}<h2>Is your website <em class="ember">working for you?</em></h2></div>
+          <p>Start with a free health check. If you want the detail, the full audit gives you a prioritised fix list, and its fee is credited if we do the work.</p>
+        </div>
+        <div class="grid g2">
+{offer_card(WEBSITE_CHECK, "Request a Free Health Check", "websites-apps.html?product=website-check#request", "Free", "featured")}
+{offer_card(WEBSITE_AUDIT, "Request a Website Audit", "websites-apps.html?product=website-audit#request")}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec-white" id="ai-assistant" style="scroll-margin-top:100px">
+      <div class="container">
+        <div class="head">
+          <div>{label("AI Enquiry Assistant")}<h2>Answer every enquiry, <em class="ember">without the admin.</em></h2></div>
+          <p>For small businesses, clubs, letting agents and practices that lose time, or customers, to a busy inbox. The assistant sorts each enquiry, drafts a reply and logs it. You approve before anything is sent.</p>
+        </div>
+        <div class="grid g2">
+{offer_card(AI_ASSISTANT, "Request the AI Enquiry Assistant", "websites-apps.html?product=ai-assistant#request", "Most popular automation", "featured")}
+{offer_card(AI_ASSISTANT_CARE, "Ask About Care", "websites-apps.html?product=ai-assistant#request")}
+        </div>
+        <p class="small muted" style="margin-top:20px">Enquiries contain personal data, so we set the assistant up in your own accounts and you stay the data controller. Larger, multi-workflow automation is a <a href="services.html#sprints">Specialist Sprint</a>.</p>
       </div>
     </section>
 
@@ -3132,13 +3207,15 @@ wa = f"""    <section class="hero home-hero">
 {cta("Want what EmptyHands has?", "Send a request and we'll confirm the set-up, price and start date within one working day.", ("Request the Member Portal", portal_href("Portal")), ("Visit emptyhands.co.uk", EMPTYHANDS_URL))}"""
 
 page("websites-apps.html", "Websites, Apps and Content",
-     "Member Portal app for clubs and schools, business websites and monthly content creation from Bespoke Vista. Proven at EmptyHands, Ilford. From £99 a month.",
+     "Member Portal app for clubs and schools, business websites, a free website health check, an AI enquiry assistant and monthly content creation from Bespoke Vista. Proven at EmptyHands, Ilford.",
      wa, full_title="Websites, Member Apps and Content Creation | Bespoke Vista",
      schema=[{"@type": "Service", "name": n, "provider": {"@id": BASE_URL + "#org"}, "areaServed": "GB", "description": d,
               "offers": {"@type": "Offer", "price": pr, "priceCurrency": "GBP"}}
              for n, d, pr in [("Member Portal", "Member app for clubs and schools: calendar, notices, homework and online fees.", "99"),
                               ("Business Website", "Fixed-price small business website.", "1495"),
-                              ("Content Creation", "Monthly social posts, articles and newsletters.", "295")]]
+                              ("Content Creation", "Monthly social posts, articles and newsletters.", "295"),
+                              ("Website Audit and Action Plan", "Website speed, search, accessibility and security audit with a prioritised fix list.", "195"),
+                              ("AI Enquiry Assistant", "Enquiries sorted, replies drafted for approval and logged in your CRM.", "1950")]]
             + [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in WA_FAQ]}])
 
 # ============================================================== PRIVACY NOTICE
