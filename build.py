@@ -3274,3 +3274,42 @@ privacy = f"""    <section class="page-hero">
 page("privacy.html", "Privacy Notice",
      "How Bespoke Vista Ltd collects, uses and protects personal information from website visitors and enquiries.",
      privacy)
+
+
+# ---------------------------------------------------------------------------
+# 404 page, sitemap and robots.txt
+# ---------------------------------------------------------------------------
+_404_body = f"""
+    <section class="sec">
+      <div class="wrap">
+        <div class="prose">
+          <h1>Page not found</h1>
+          <p>The page you were looking for is not here. Our website has been rebuilt, so older links may no longer work.</p>
+          <p><a class="btn" href="index.html">Go to the home page</a></p>
+          <p>Or see our <a href="services.html">services</a>, <a href="pricing.html">pricing</a> or <a href="contact.html">contact us</a> at <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+        </div>
+      </div>
+    </section>"""
+page("404.html", "Page not found", "This page could not be found on the Bespoke Vista website.", _404_body)
+
+# GitHub Pages serves 404.html at any path, so make its links root-relative and keep it out of search.
+with open("404.html", encoding="utf-8") as _f:
+    _html = _f.read()
+_html = _html.replace("<head>", '<head>\n  <meta name="robots" content="noindex">', 1)
+_html = re.sub(r'(href|src)="(?!https?:|mailto:|tel:|#|/|data:)', r'\1="/', _html)
+_html = re.sub(r'<link rel="canonical"[^>]*>\n?', "", _html)
+with open("404.html", "w", encoding="utf-8") as _f:
+    _f.write(_html)
+
+_today = __import__("datetime").date.today().isoformat()
+_pages = sorted(p.name for p in Path(".").glob("*.html") if p.name != "404.html")
+_pages.sort(key=lambda f: (f != "index.html", f))
+with open("sitemap.xml", "w", encoding="utf-8") as _f:
+    _f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for _p in _pages:
+        _loc = BASE_URL + ("" if _p == "index.html" else _p)
+        _f.write(f"  <url><loc>{_loc}</loc><lastmod>{_today}</lastmod></url>\n")
+    _f.write("</urlset>\n")
+with open("robots.txt", "w", encoding="utf-8") as _f:
+    _f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
+print("wrote 404.html, sitemap.xml, robots.txt")
