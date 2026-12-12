@@ -21,7 +21,7 @@ ROOT = Path(__file__).parent
 # Items marked TODO must be completed by the owner before publication.
 SITE = "Bespoke Vista"
 TAGLINE = "Bridging Strategy and Execution"
-BASE_URL = "https://rauf-mushtaq.github.io/Bespoke.vista/"  # TODO: change if a custom domain is used
+BASE_URL = "https://www.bespokevista.co.uk/"
 CONTACT_EMAIL = "hello@bespokevista.co.uk"  # TODO: confirm this mailbox exists and is monitored
 
 # TODO: paste your Microsoft Bookings page URL. While empty, "Book a Managed Operations
