@@ -1,7 +1,7 @@
 /* Bespoke Vista Career Coach
    A guided assessment: your story (CV, LinkedIn PDF, links), coaching questions,
    a coach's challenge, an alignment report with career options, and a tailored CV.
-   Talks to the Career Coach API (worker/). With no API configured it runs in
+   Talks to the Career Coach API (firebase/). With no API configured it runs in
    preview mode with sample results for a fictional person. */
 (function () {
   'use strict';

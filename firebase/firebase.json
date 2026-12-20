@@ -1,0 +1,10 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "career-coach",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", ".git", "*.log", ".secret.local"]
+    }
+  ]
+}

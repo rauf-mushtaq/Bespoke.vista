@@ -18,7 +18,7 @@ Progress is saved in the visitor's own browser (localStorage), so they can leave
 | `assets/js/career-coach.js` | The app: steps, questionnaire, Word-file reading, report and CV rendering, PDF and Word download |
 | `assets/js/career-coach-demo.js` | Sample results for a fictional person, used only in preview mode |
 | `assets/css/career-coach.css` | Styles for the app and the three CV designs |
-| `worker/` | The Career Coach API: a Cloudflare Worker that holds the Claude API key and calls Claude |
+| `firebase/` | The Career Coach API: a Cloud Functions for Firebase function (`careerCoach`, London region) that holds the Claude API key and calls Claude. Logic in `firebase/functions/src/` |
 
 ## Preview mode
 
@@ -26,39 +26,53 @@ While `CAREER_COACH_API` in `build.py` is empty, the page runs in **preview mode
 
 ## Going live
 
-You need a Cloudflare account (the free plan is enough) and a Claude API account.
+You need a Claude API account and a Firebase project on the **Blaze (pay-as-you-go)** plan. Firebase only deploys functions on Blaze; at this scale the usage normally stays inside the free allowance, but a card is required.
 
 1. **Get a Claude API key.** Sign in at [platform.claude.com](https://platform.claude.com), add billing, create an API key, and set a monthly spend limit (see costs below).
-2. **Install and sign in to Cloudflare's tool** (from the `worker` folder, on your computer):
+2. **Create the Firebase project.** In the [Firebase console](https://console.firebase.google.com), add a project (for example `bespokevista-career-coach`; Google Analytics isn't needed), then upgrade it to the Blaze plan. In Google Cloud billing, add a budget alert (for example £10 a month) so you hear about any unexpected use.
+3. **Install the tools and sign in** (on your computer, with Node.js 22 installed):
 
    ```bash
-   cd worker
-   npm install
-   npx wrangler login
+   npm install -g firebase-tools
    ```
-3. **Store the API key as a secret** (paste the key when asked; it is never stored in the code):
 
    ```bash
-   npx wrangler secret put ANTHROPIC_API_KEY
+   firebase login
    ```
-4. **Deploy:**
+4. **Install the function's packages and choose your project** (from the repository folder):
 
    ```bash
-   npx wrangler deploy
+   cd firebase/functions && npm install && cd ..
    ```
 
-   It prints the service address, for example `https://bespokevista-career-coach.<your-subdomain>.workers.dev`. Opening `<that address>/api/health` should show `{"ok":true,"configured":true}`.
-5. **Connect the website:** paste that address into `CAREER_COACH_API` in `build.py`, run `python3 build.py`, and publish. The preview banner disappears and the privacy notice updates itself to describe the Career Coach and its providers.
+   ```bash
+   firebase use --add
+   ```
 
-Only the websites listed in `ALLOWED_ORIGINS` in `worker/wrangler.toml` can use the API (the live site, plus `http://localhost:8000` for testing). Each visitor is limited to 20 requests a minute.
+   Pick the project you created and give it the alias `default`.
+5. **Store the Claude API key as a secret** (paste the key when asked; it goes into Google Secret Manager, never into the code):
+
+   ```bash
+   firebase functions:secrets:set ANTHROPIC_API_KEY
+   ```
+6. **Deploy** (still in the `firebase` folder):
+
+   ```bash
+   firebase deploy --only functions
+   ```
+
+   It prints the function's address, for example `https://europe-west2-<your-project-id>.cloudfunctions.net/careerCoach`. Opening `<that address>/api/health` should show `{"ok":true,"configured":true}`.
+7. **Connect the website:** paste that address into `CAREER_COACH_API` in `build.py`, run `python3 build.py`, and publish. The preview banner disappears and the privacy notice updates itself to describe the Career Coach and its providers.
+
+The function runs in London (`europe-west2`), allows up to 5 minutes per request (the report takes 1 to 3), and scales to at most 5 instances, which also caps cost. Only the websites listed in `ALLOWED_ORIGINS` in `firebase/functions/.env` can use it (the live site, plus `http://localhost:8000` for testing). Each visitor is limited to 20 requests a minute per instance. For stronger protection against automated abuse, Firebase App Check can be added later.
 
 ### Testing locally
 
-Serve the site with `python3 -m http.server 8000` and, in another terminal, run the worker with `npx wrangler dev` after putting `ANTHROPIC_API_KEY=...` in `worker/.dev.vars` (ignored by git). Set `CAREER_COACH_API = "http://localhost:8787"` in `build.py` and rebuild. Remember to set it back before publishing.
+Put `ANTHROPIC_API_KEY=...` in `firebase/functions/.secret.local` (ignored by git), then from the `firebase` folder run `firebase emulators:start --only functions`. The function is served at `http://127.0.0.1:5001/<project-id>/europe-west2/careerCoach`. Serve the site with `python3 -m http.server 8000`, set `CAREER_COACH_API` to the emulator address in `build.py` and rebuild. Remember to set it back before publishing.
 
 ## How the AI is used
 
-All calls use Claude Opus 5.5 (`claude-opus-5-5`) through the official Anthropic SDK, with structured outputs so every answer matches a fixed format (`worker/src/schemas.js`). Prompts are in `worker/src/prompts.js`: they set a direct UK coaching voice, forbid inventing facts, treat uploaded content as information rather than instructions, avoid assumptions based on protected characteristics, and signpost to a GP or Samaritans if someone mentions distress.
+All calls use Claude Opus 5.5 (`claude-opus-5-5`) through the official Anthropic SDK, with structured outputs so every answer matches a fixed format (`firebase/functions/src/schemas.js`). Prompts are in `firebase/functions/src/prompts.js`: they set a direct UK coaching voice, forbid inventing facts, treat uploaded content as information rather than instructions, avoid assumptions based on protected characteristics, and signpost to a GP or Samaritans if someone mentions distress.
 
 | Step | Effort | Notes |
 |---|---|---|
@@ -73,9 +87,9 @@ Server-side fallback is turned on: if the model declines a request for policy re
 
 Rough estimate at Claude Opus 5.5 prices ($4 per million input tokens, $20 per million output tokens): about **$0.40 to $1.00 per completed assessment** (profile, challenge, report and one CV), depending on the length of the uploaded documents and answers. Each extra CV is roughly $0.10 to $0.20. Check real figures in the Claude Console after the first few uses, and set a monthly spend limit there.
 
-To cut costs by about half, change `MODEL` in `worker/src/index.js` to `claude-sonnet-5-5`. Try it on a few real assessments first, as the report quality may drop.
+To cut costs by about half, change `MODEL` in `firebase/functions/src/core.js` to `claude-sonnet-5-5`. Try it on a few real assessments first, as the report quality may drop.
 
-Cloudflare's free plan covers 100,000 requests a day.
+Firebase's Blaze plan includes 2 million function calls a month free; hosting costs at this scale are usually nil or pennies.
 
 ## Before launch: data protection checklist
 
@@ -83,7 +97,7 @@ The Career Coach processes CVs, career history and, if the visitor opts in, heal
 
 - [ ] Have the privacy notice reviewed (it gains Career Coach wording automatically once `CAREER_COACH_API` is set).
 - [ ] Complete a Data Protection Impact Assessment (DPIA). It is recommended for AI processing of special category data.
-- [ ] Check that Anthropic's commercial terms and data processing addendum, and Cloudflare's, cover this use, and add both to your records of processing.
+- [ ] Check that Anthropic's commercial terms and data processing addendum, and Google Cloud's data processing terms for Firebase, cover this use, and add both to your records of processing.
 - [ ] Decide who handles the "Book a coaching session" enquiries (topic: *Career coaching session (individuals)* on the contact form), and what you charge.
 
 ## What's not in Phase 1

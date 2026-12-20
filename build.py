@@ -74,8 +74,8 @@ EMPTYHANDS_URL = "https://emptyhands.co.uk/"
 EMPTYHANDS_APP_URL = "https://emptyhands.co.uk/our-app.html"
 
 # Career Coach (career-coach.html). Paste the address of the deployed Career Coach API
-# (the Cloudflare Worker in worker/, see docs/CAREER-COACH.md), e.g.
-# "https://bespokevista-career-coach.<your-subdomain>.workers.dev". While empty, the Career Coach
+# (the Firebase function in firebase/, see docs/CAREER-COACH.md), e.g.
+# "https://europe-west2-<your-project-id>.cloudfunctions.net/careerCoach". While empty, the Career Coach
 # runs in preview mode with sample results for a fictional person.
 CAREER_COACH_API = ""
 
@@ -3216,7 +3216,7 @@ page("websites-apps.html", "Websites, Apps and Content",
 # ============================================================== CAREER COACH
 # A free guided assessment for individuals: profile from CV / LinkedIn PDF / links, coaching
 # questions, a coach's challenge, an alignment report with career options, and a tailored CV.
-# App: assets/js/career-coach.js and assets/css/career-coach.css. API: worker/ (docs/CAREER-COACH.md).
+# App: assets/js/career-coach.js and assets/css/career-coach.css. API: firebase/ (docs/CAREER-COACH.md).
 CC_STEPS = [("start", "Start"), ("story", "Your story"), ("questions", "Coaching questions"),
             ("challenge", "Coach's challenge"), ("report", "Your options"), ("cv", "Your CV")]
 cc_steps = "\n".join(
@@ -3481,7 +3481,7 @@ privacy = f"""    <section class="page-hero">
             <li>{"The form service we use to receive website enquiries." if FORM_ENDPOINT else "Your own email provider, because our website forms currently open your email app to send your message."}</li>
             <li>Members of our team in our Lahore, Pakistan office who support enquiries and client work. This is an international transfer, protected by appropriate safeguards under UK data-protection law, such as the UK International Data Transfer Agreement or UK Addendum.</li>
             {"<li>Google and Microsoft, for analytics, only if you accept analytics cookies.</li>" if _analytics_on else ""}
-            {"<li>Anthropic (the provider of the Claude AI models) and Cloudflare (which hosts the Career Coach service), which process Career Coach information on our behalf to produce your results. Anthropic is based in the United States; this transfer is protected by appropriate safeguards such as the UK International Data Transfer Addendum. Anthropic does not use this information to train its models.</li>" if CAREER_COACH_API else ""}
+            {"<li>Anthropic (the provider of the Claude AI models) and Google (whose Firebase service hosts the Career Coach in London), which process Career Coach information on our behalf to produce your results. Anthropic is based in the United States; this transfer is protected by appropriate safeguards such as the UK International Data Transfer Addendum. Anthropic does not use this information to train its models.</li>" if CAREER_COACH_API else ""}
             <li>Professional advisers and authorities where required by law.</li>
           </ul>
 
