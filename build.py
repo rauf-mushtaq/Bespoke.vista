@@ -73,6 +73,12 @@ PAY_LINKS = {
 EMPTYHANDS_URL = "https://emptyhands.co.uk/"
 EMPTYHANDS_APP_URL = "https://emptyhands.co.uk/our-app.html"
 
+# Career Coach (career-coach.html). Paste the address of the deployed Career Coach API
+# (the Firebase function in firebase/, see docs/CAREER-COACH.md), e.g.
+# "https://europe-west2-<your-project-id>.cloudfunctions.net/careerCoach". While empty, the Career Coach
+# runs in preview mode with sample results for a fictional person.
+CAREER_COACH_API = "https://europe-west2-bespoke-vista.cloudfunctions.net/careerCoach"
+
 # Older offers outside the six core services are hidden from public pages.
 # Switch to True to show the Executive AI Intelligence briefing on Insights, its contact topics,
 # and the "further managed services" list on the Delivery Model page.
@@ -208,6 +214,7 @@ FOOTER = f"""  <footer class="site-footer">
             <li><a href="case-studies.html">Experience</a></li>
             <li><a href="insights.html">Insights</a></li>
             <li><a href="ai-scorecard.html">AI Readiness Scorecard</a></li>
+            <li><a href="career-coach.html">Career Coach (free)</a></li>
             <li><a href="contact.html">Contact</a></li>
             <li><a href="privacy.html">Privacy notice</a></li>
             {'<li><button type="button" class="linklike" data-consent-open>Cookie settings</button></li>' if (GA4_ID or CLARITY_ID) else ''}
@@ -247,7 +254,8 @@ HONEYPOT = ('<div class="hp" aria-hidden="true"><label>Leave this field empty'
             '<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>')
 
 
-def page(filename, title, description, body, schema=None, full_title=None):
+def page(filename, title, description, body, schema=None, full_title=None, css=(), js=(), sticky=True,
+         manifest="site.webmanifest", app_head=""):
     full = full_title or (f"{SITE} | {TAGLINE}" if filename == "index.html" else f"{title} | {SITE}")
     url = BASE_URL + ("" if filename == "index.html" else filename)
     graphs = list(schema or [])
@@ -282,22 +290,22 @@ def page(filename, title, description, body, schema=None, full_title=None):
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="manifest" href="{manifest}">
+{app_head}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
-{ld}{analytics()}</head>
+{"".join(f'  <link rel="stylesheet" href="{c}">' + chr(10) for c in css)}{ld}{analytics()}</head>
 <body>
 {header(filename)}
   <main id="main">
 {body}
   </main>
 {FOOTER}
-{'' if filename == 'contact.html' else f'  <a class="sticky-cta" href="{DISCOVERY_HREF}" data-track="{track_for(DISCOVERY_HREF)}">Book a Discovery Call {ARR}</a>'}
+{'' if (filename == 'contact.html' or not sticky) else f'  <a class="sticky-cta" href="{DISCOVERY_HREF}" data-track="{track_for(DISCOVERY_HREF)}">Book a Discovery Call {ARR}</a>'}
 {CONSENT_BANNER if (GA4_ID or CLARITY_ID) else ''}
   <script src="assets/js/main.js" defer></script>
-</body>
+{"".join(f'  <script src="{j}" defer></script>' + chr(10) for j in js)}</body>
 </html>
 """
     if not VAT_REGISTERED:
@@ -2227,6 +2235,7 @@ page("insights.html", "Insights",
 # ============================================================== CONTACT
 TOPICS = [
     ("discovery-call", "Free 20-minute discovery call"),
+    ("career-coaching", "Career coaching session (individuals)"),
     ("cost-audit", "Operational and SaaS Cost-Leakage Audit"),
     ("blueprint", "Offshoring Readiness Blueprint"),
     ("pod", "Managed Delivery Pod"),
@@ -3205,6 +3214,243 @@ page("websites-apps.html", "Websites, Apps and Content",
                               ("AI Enquiry Assistant", "Enquiries sorted, replies drafted for approval and logged in your CRM.", "1950")]]
             + [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in WA_FAQ]}])
 
+# ============================================================== CAREER COACH
+# A free guided assessment for individuals: profile from CV / LinkedIn PDF / links, coaching
+# questions, a coach's challenge, an alignment report with career options, and a tailored CV.
+# App: assets/js/career-coach.js and assets/css/career-coach.css. API: firebase/ (docs/CAREER-COACH.md).
+CC_STEPS = [("start", "Start"), ("story", "Your story"), ("questions", "Coaching questions"),
+            ("challenge", "Coach's challenge"), ("report", "Your options"), ("cv", "Your CV")]
+cc_steps = "\n".join(
+    f'            <li><button type="button" data-go="{k}"><small>Step {i}</small>{l}</button></li>'
+    for i, (k, l) in enumerate(CC_STEPS, 1))
+
+
+def cc_busy(note="This usually takes under a minute."):
+    return (f'<div class="cc-busy" role="status" aria-live="polite" hidden><span class="cc-spin" aria-hidden="true"></span>'
+            f'<span><span class="cc-busy-text"></span><small>{note} Please keep this page open.</small></span></div>\n'
+            '            <div class="cc-error" role="alert" tabindex="-1" hidden></div>')
+
+
+CC_FAQ = [
+    ("Is the Career Coach free?", "Yes. The assessment, report and CV are free. If you would like to talk your results through with a person, you can book a paid one-to-one coaching session."),
+    ("Can it read my LinkedIn profile?", "LinkedIn doesn't allow other websites to read profiles automatically. Instead, open your LinkedIn profile, choose Resources (or More), then Save to PDF, and upload that file. It takes about ten seconds and includes your full work history."),
+    ("Are the jobs and salaries real?", "The career options are written for you by AI from your profile and answers, with indicative UK salaries and demand. Each option links straight to live searches on Indeed, Reed, LinkedIn Jobs and Adzuna, so you can check real adverts and current pay."),
+    ("What happens to my information?", "Your answers are saved only in your own browser so you can come back to them. When you ask for your profile, report or CV, the information needed is sent to our AI provider to produce it, and is not stored by Bespoke Vista. The health questions are optional. You can delete everything at any time with Start again."),
+    ("Is this a substitute for professional advice?", "No. The Career Coach is a structured way to think about your career and is no substitute for medical, financial or legal advice. If you are struggling with your health or wellbeing, please speak to your GP. In the UK you can call Samaritans free on 116 123, day or night."),
+]
+cc_faq = "\n".join(f"""          <details><summary>{q}</summary><p>{a}</p></details>""" for q, a in CC_FAQ)
+CC_SESSION_HREF = "contact.html?topic=career-coaching"
+
+career = f"""    <section class="page-hero">
+      <div class="container">
+        {label("Career Coach · free · beta")}
+        <h1>Find work that fits <em class="ember">the life you want.</em></h1>
+        <p class="lead">A guided career assessment that reads your CV or LinkedIn profile, asks the questions a good coach would ask, challenges you where your plans and goals don't line up, then shows you real career options and builds a tailored CV.</p>
+        <p class="hero-note">About 25 minutes. Save and come back any time. No sign-up.</p>
+        <div class="cc-install" hidden>
+          <button type="button" class="btn btn-primary btn-sm cc-install-btn" hidden>Install the Career Coach app</button>
+          <p class="cc-install-ios small" hidden><strong>Use it like an app:</strong> tap the Share button in Safari, then <strong>Add to Home Screen</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-tight" id="coach">
+      <div class="container">
+        <div class="cc-app" data-api="{CAREER_COACH_API}">
+          <p class="cc-demo" hidden><strong>Preview mode.</strong> The AI coach isn't connected yet, so you'll see sample results for a fictional person (Sam), not results based on what you enter.</p>
+          <ol class="cc-steps" aria-label="Career Coach steps">
+{cc_steps}
+          </ol>
+
+          <section class="cc-panel" data-panel="start" aria-labelledby="cc-h-start">
+            <h2 id="cc-h-start">Let's start with where you are.</h2>
+            <p class="cc-lead">This isn't a personality quiz. You'll be asked honest questions about your work, your life and what you want, and your coach will push back where something doesn't add up. The more candid you are, the more useful it gets.</p>
+            <ul class="cc-what">
+              <li><strong>1. Your story</strong>Upload your CV or LinkedIn PDF, add links to your website or portfolio, or just tell us about your experience.</li>
+              <li><strong>2. Coaching</strong>Questions about your values, lifestyle, money, wellbeing and where you want to be in 5 and 10 years, then a challenge from your coach.</li>
+              <li><strong>3. Your options</strong>An alignment report, five career options including freelance and emerging niches, live job searches and a tailored CV to download.</li>
+            </ul>
+            <label class="cc-check"><input type="checkbox" id="cc-consent"><span>I understand that the information I share will be processed by an AI service{" (Claude, from Anthropic, in the United States)" if CAREER_COACH_API else ""} to create my profile, report and CV, that Bespoke Vista doesn't store it, and that my progress is saved only in this browser until I delete it. <a href="privacy.html">Privacy notice</a></span></label>
+            <label class="cc-check"><input type="checkbox" id="cc-age"><span>I am 16 or over.</span></label>
+            <div class="cc-note">
+              <ul>
+                <li><strong>Only share what you're comfortable with.</strong> Please leave out details such as religion, ethnicity, sexuality or health conditions unless you want them considered.</li>
+                <li><strong>On a shared or public computer,</strong> click Start again when you finish, so the next person can't see your answers.</li>
+                <li><strong>If you're struggling,</strong> you don't have to work it out alone. Talk to your GP, call NHS 111, or call Samaritans free on <a href="tel:116123">116 123</a>, any time.</li>
+              </ul>
+            </div>
+            <div class="cc-actions"><button type="button" class="btn btn-ember cc-begin" disabled>Start my assessment {ARR}</button></div>
+            <div class="cc-resume" hidden>
+              <span><strong>Welcome back.</strong> Your answers are saved in this browser.</span>
+              <span class="cc-actions" style="margin:0"><button type="button" class="btn btn-primary btn-sm cc-continue">Continue where I left off</button><button type="button" class="btn btn-line btn-sm cc-reset">Start again</button></span>
+            </div>
+          </section>
+
+          <section class="cc-panel" data-panel="story" aria-labelledby="cc-h-story" hidden>
+            <h2 id="cc-h-story">Your story so far.</h2>
+            <p class="cc-lead">Give your coach as much as you can. Everything is optional, but a CV or LinkedIn PDF gives the best results.</p>
+            <label class="cc-drop">
+              <input type="file" id="cc-files" multiple accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+              <strong>Upload your CV or LinkedIn profile</strong>
+              <span class="small muted">Drag files here or click to choose. PDF, Word (.docx) or text, up to 3 files of 3 MB each.</span>
+            </label>
+            <ul class="cc-files"></ul>
+            <details class="cc-help"><summary>How to save your LinkedIn profile as a PDF</summary>
+              <ol><li>Go to your profile on linkedin.com (on a computer).</li><li>Click <strong>Resources</strong> (or <strong>More</strong>) under your name.</li><li>Choose <strong>Save to PDF</strong>, then upload the file here.</li></ol>
+            </details>
+            <div class="cc-story-grid">
+              <div>
+                <div class="field"><label for="cc-url-1">Links to your website, portfolio or published work</label>
+                  <p class="cc-hint">Public pages only. LinkedIn links can't be read, so use the PDF instead.</p>
+                  <div class="cc-urls">
+                    <input class="cc-url" id="cc-url-1" type="url" inputmode="url" placeholder="https://">
+                    <input class="cc-url" type="url" inputmode="url" placeholder="https://" aria-label="Second link">
+                    <input class="cc-url" type="url" inputmode="url" placeholder="https://" aria-label="Third link">
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="field"><label for="cc-notes">Anything else about your experience</label>
+                  <p class="cc-hint">No CV? Write a few lines about each job, volunteering, side projects or skills.</p>
+                  <textarea id="cc-notes" rows="6"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="cc-actions">
+              <button type="button" class="btn btn-primary cc-build-profile">Build my profile {ARR}</button>
+              <button type="button" class="btn btn-line cc-skip-story">Continue without a CV</button>
+            </div>
+            {cc_busy()}
+            <div class="cc-profile-wrap" hidden>
+              <h3>Here's what your coach sees.</h3>
+              <div class="cc-profile"></div>
+              <div class="field" style="margin-top:22px"><label for="cc-corrections">Anything wrong or missing?</label>
+                <p class="cc-hint">Corrections and extra detail here are used in your report and CV.</p>
+                <textarea id="cc-corrections" rows="3"></textarea>
+              </div>
+              <div class="cc-actions"><button type="button" class="btn btn-ember cc-to-questions">Looks right: on to the coaching questions {ARR}</button></div>
+            </div>
+          </section>
+
+          <section class="cc-panel" data-panel="questions" aria-labelledby="cc-h-questions" hidden>
+            <h2 id="cc-h-questions">Coaching questions.</h2>
+            <div class="cc-health">
+              <label class="cc-check"><input type="checkbox" id="cc-health"><span><strong>Include the optional health and wellbeing questions.</strong> They help your coach check that your options are sustainable for you. By ticking this you give explicit consent for this information to be processed for your report.</span></label>
+              <p class="small muted" style="margin:8px 0 0">Your coach can't give medical advice. If you're struggling, talk to your GP, call NHS 111, or call Samaritans free on <a href="tel:116123">116 123</a>.</p>
+            </div>
+            <div class="cc-q-top"><span class="cc-q-count">Part 1</span><button type="button" class="linklike cc-reset">Start again</button></div>
+            <div class="cc-q-progress" aria-hidden="true"><span></span></div>
+            <div class="cc-q-body"></div>
+            <div class="cc-actions">
+              <button type="button" class="btn btn-line cc-q-prev">← Back</button>
+              <button type="button" class="btn btn-primary cc-q-next">Next</button>
+            </div>
+            {cc_busy()}
+          </section>
+
+          <section class="cc-panel" data-panel="challenge" aria-labelledby="cc-h-challenge" hidden>
+            <h2 id="cc-h-challenge">Your coach has some questions.</h2>
+            <p class="cc-reflection"></p>
+            <div class="cc-challenges"></div>
+            <p class="small muted">Answer as many as you can. You can skip any, but your report will be sharper if you don't.</p>
+            <div class="cc-actions">
+              <button type="button" class="btn btn-line cc-back-questions">← Change my answers</button>
+              <button type="button" class="btn btn-ember cc-build-report">Build my report {ARR}</button>
+            </div>
+            {cc_busy("This takes one to three minutes.")}
+          </section>
+
+          <section class="cc-panel" data-panel="report" aria-labelledby="cc-h-report" hidden>
+            <h2 id="cc-h-report">Your career and life alignment report.</h2>
+            <div class="cc-actions" style="margin:0 0 26px">
+              <button type="button" class="btn btn-line btn-sm cc-print-report">Save report as PDF</button>
+              <button type="button" class="btn btn-line btn-sm cc-redo-report">Revisit the coach's questions</button>
+              <a class="btn btn-line btn-sm" href="{CC_SESSION_HREF}" data-track="career_coach_session">Talk it through with a coach</a>
+            </div>
+            <div class="cc-report"></div>
+            <div class="cc-note" style="margin-top:34px">
+              <h4>Want a person to challenge you?</h4>
+              <p style="margin:0 0 12px">Book a one-to-one session to go through your report with an experienced coach, test your options and agree a plan you'll actually follow.</p>
+              {btn("Book a coaching session", CC_SESSION_HREF, "btn-primary btn-sm")}
+            </div>
+          </section>
+
+          <section class="cc-panel" data-panel="cv" aria-labelledby="cc-h-cv" hidden>
+            <h2 id="cc-h-cv">Your tailored CV.</h2>
+            <p class="cc-lead">Your CV is rewritten around the option you choose, using only your real experience. Anything that needs a real number or detail is marked in [square brackets] for you to fill in.</p>
+            <div class="cc-cv-setup">
+              <div class="field"><label for="cc-path">Career option to target</label><select id="cc-path"></select></div>
+              <div class="field"><label for="cc-cv-notes">Anything to emphasise or leave out? (optional)</label><textarea id="cc-cv-notes" rows="2" placeholder="For example: a specific job advert, keep it to one page, leave out my first job"></textarea></div>
+            </div>
+            <div class="cc-actions" style="margin-top:4px">
+              <button type="button" class="btn btn-ember cc-build-cv">Write my CV {ARR}</button>
+              <button type="button" class="btn btn-line cc-back-report">← Back to my options</button>
+            </div>
+            {cc_busy()}
+            <div class="cc-cv-out" hidden>
+              <div class="cc-cv-tools">
+                <div class="cc-templates" role="group" aria-label="CV design"><span class="small muted">Design:</span>
+                  <button type="button" data-template="classic" aria-pressed="true">Classic</button>
+                  <button type="button" data-template="modern" aria-pressed="false">Modern</button>
+                  <button type="button" data-template="compact" aria-pressed="false">Compact</button>
+                </div>
+                <div class="cc-actions" style="margin:0">
+                  <button type="button" class="btn btn-primary btn-sm cc-cv-pdf">Download PDF</button>
+                  <button type="button" class="btn btn-line btn-sm cc-cv-docx">Download Word</button>
+                </div>
+              </div>
+              <p class="small muted">Click anywhere on the CV to edit it. Edits are included in your download but aren't saved if you leave the page.</p>
+              <div class="cc-cv-frame"><div class="cv-sheet cv-classic" contenteditable="true" spellcheck="true" aria-label="Your CV (editable)"></div></div>
+              <div class="cc-cv-notes"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec-white">
+      <div class="container">
+        <div class="head">
+          <div>{label("How it works")}<h2>A coach, <em class="ember">not a form.</em></h2></div>
+          <p>Most CV builders start with the CV. We start with you: what you're good at, what you want your life to look like, and whether those two things line up.</p>
+        </div>
+        <div class="grid g3">
+          <div class="card"><h3>It builds a picture of you</h3><p>Your CV, LinkedIn profile, website and your own words are combined into one career profile, with patterns a coach would notice.</p></div>
+          <div class="card"><h3>It challenges you</h3><p>Your career, lifestyle, money, family and health goals are checked against each other. Where they pull in different directions, your coach asks you about it.</p></div>
+          <div class="card"><h3>It looks at the real world</h3><p>Five options, from the next step on your current track to freelance work, a business idea or an emerging niche, each linked to live job searches.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="container split">
+        <div>{label("Questions")}<h2>Before you start.</h2></div>
+        <div class="faq">
+{cc_faq}
+        </div>
+      </div>
+    </section>
+
+{cta(title="Prefer to talk it through?",
+     text="Book a one-to-one session with an experienced coach to go through your report, test your options and agree a plan you'll actually follow.",
+     primary=("Book a coaching session", CC_SESSION_HREF),
+     secondary=("Start the free assessment", "#coach"))}"""
+
+page("career-coach.html", "Career Coach",
+     "Free career coaching assessment: build a profile from your CV or LinkedIn, answer honest coaching questions, see career options matched to your goals, and download a tailored CV.",
+     career, full_title="Free Career Coach and CV Builder | Bespoke Vista",
+     css=["assets/css/career-coach.css"], js=["assets/js/career-coach.js", "assets/js/career-coach-app.js"], sticky=False,
+     manifest="career-coach.webmanifest",
+     app_head=('  <meta name="apple-mobile-web-app-capable" content="yes">\n'
+               '  <meta name="mobile-web-app-capable" content="yes">\n'
+               '  <meta name="apple-mobile-web-app-title" content="Career Coach">\n'
+               '  <meta name="apple-mobile-web-app-status-bar-style" content="default">\n'),
+     schema=[{"@type": "WebApplication", "name": "Bespoke Vista Career Coach", "applicationCategory": "BusinessApplication",
+              "operatingSystem": "Any", "url": BASE_URL + "career-coach.html", "isAccessibleForFree": True,
+              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}},
+             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in CC_FAQ]}])
+
+
 # ============================================================== PRIVACY NOTICE
 # Draft privacy notice. Have it reviewed (e.g. by a solicitor or data-protection adviser) before relying on it.
 _analytics_on = bool(GA4_ID or CLARITY_ID)
@@ -3232,6 +3478,7 @@ privacy = f"""    <section class="page-hero">
           <ul>
             <li><strong>Enquiries:</strong> when you use a form or email us, we receive your name, work email, and any organisation, phone number, organisation size, topic and message you provide.</li>
             <li><strong>Scorecards:</strong> your answers are processed in your browser and are not sent to us. If you request a full report, we receive your name, email, organisation and a summary of your answers and result.</li>
+            <li><strong>Career Coach:</strong> {"if you use our free Career Coach, the files, links and answers you choose to share (which can include your CV, career history and, only if you opt in, information about your health and wellbeing) are sent to our AI provider to create your profile, report and CV. We do not store them. Your progress is saved only in your own browser, and you can delete it at any time with the Start again button." if CAREER_COACH_API else "the Career Coach currently runs in preview mode: your answers stay in your browser and are not sent anywhere."}</li>
             <li><strong>Bookings:</strong> if you book through our booking page, Microsoft Bookings collects the details you enter on our behalf.</li>
             <li><strong>Technical data:</strong> {"if you accept analytics cookies, Google Analytics and Microsoft Clarity collect information about how you use the site (see Cookies below)." if _analytics_on else "we do not use analytics or tracking cookies on this site."}</li>
           </ul>
@@ -3240,6 +3487,7 @@ privacy = f"""    <section class="page-hero">
           <ul>
             <li>To respond to your enquiry, send a report you requested and arrange a consultation: <em>legitimate interests</em> in responding to business enquiries, or <em>steps prior to entering into a contract</em> at your request.</li>
             <li>To provide services if you become a client: <em>performance of a contract</em>.</li>
+            <li>To provide the Career Coach: <em>consent</em>, which you give before you start and can withdraw at any time by deleting your answers. Health and wellbeing information is special category data; we only process it with your <em>explicit consent</em>, which you give separately and is optional.</li>
             <li>To keep business records and meet legal obligations: <em>legal obligation</em> and <em>legitimate interests</em>.</li>
             {"<li>To understand how the site is used: <em>consent</em>, which you can withdraw at any time through Cookie settings.</li>" if _analytics_on else ""}
           </ul>
@@ -3251,6 +3499,7 @@ privacy = f"""    <section class="page-hero">
             <li>{"The form service we use to receive website enquiries." if FORM_ENDPOINT else "Your own email provider, because our website forms currently open your email app to send your message."}</li>
             <li>Members of our team in our Lahore, Pakistan office who support enquiries and client work. This is an international transfer, protected by appropriate safeguards under UK data-protection law, such as the UK International Data Transfer Agreement or UK Addendum.</li>
             {"<li>Google and Microsoft, for analytics, only if you accept analytics cookies.</li>" if _analytics_on else ""}
+            {"<li>Anthropic (the provider of the Claude AI models) and Google (whose Firebase service hosts the Career Coach in London), which process Career Coach information on our behalf to produce your results. Anthropic is based in the United States; this transfer is protected by appropriate safeguards such as the UK International Data Transfer Addendum. Anthropic does not use this information to train its models.</li>" if CAREER_COACH_API else ""}
             <li>Professional advisers and authorities where required by law.</li>
           </ul>
 
@@ -3313,3 +3562,46 @@ with open("sitemap.xml", "w", encoding="utf-8") as _f:
 with open("robots.txt", "w", encoding="utf-8") as _f:
     _f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
 print("wrote 404.html, sitemap.xml, robots.txt")
+
+
+# ============================================================== CAREER COACH WEB APP
+# The Career Coach installs as its own app: a manifest plus a service worker that keeps the
+# page and its files on the device, so the app opens without a connection. The AI steps still
+# need a connection. The cache name changes whenever a cached file changes, so updates reach users.
+import hashlib as _hashlib
+CC_APP_FILES = ["career-coach.html", "assets/css/styles.css", "assets/css/career-coach.css",
+                "assets/js/main.js", "assets/js/career-coach.js", "assets/js/career-coach-app.js",
+                "assets/img/logo.png", "assets/img/logo@2x.png", "assets/img/favicon.png",
+                "assets/img/icon-192.png", "assets/img/cc-maskable-192.png", "assets/img/cc-maskable-512.png"]
+if not CAREER_COACH_API:
+    CC_APP_FILES.append("assets/js/career-coach-demo.js")
+_h = _hashlib.sha256()
+for _f in CC_APP_FILES:
+    _h.update(Path(_f).read_bytes())
+_cc_version = _h.hexdigest()[:12]
+with open("career-coach.webmanifest", "w", encoding="utf-8") as _f:
+    json.dump({
+        "id": "/career-coach.html",
+        "name": "Bespoke Vista Career Coach",
+        "short_name": "Career Coach",
+        "description": "A free guided career assessment: your profile, honest coaching questions, career options and a tailored CV.",
+        "start_url": "career-coach.html#coach",
+        "scope": "career-coach",
+        "display": "standalone",
+        "orientation": "any",
+        "lang": "en-GB",
+        "theme_color": "#F7F3EE",
+        "background_color": "#F6F3EE",
+        "categories": ["education", "productivity", "business"],
+        "icons": [
+            {"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "assets/img/cc-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+            {"src": "assets/img/cc-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }, _f, indent=2)
+    _f.write("\n")
+_sw = Path("assets/js/career-coach-sw.template.js").read_text(encoding="utf-8")
+_sw = _sw.replace("__VERSION__", _cc_version).replace("__FILES__", json.dumps(CC_APP_FILES))
+Path("career-coach-sw.js").write_text(_sw, encoding="utf-8")
+print("wrote career-coach.webmanifest, career-coach-sw.js (" + _cc_version + ")")
