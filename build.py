@@ -3265,8 +3265,15 @@ career = f"""    <section class="page-hero">
               <li><strong>2. Coaching</strong>Questions about your values, lifestyle, money, wellbeing and where you want to be in 5 and 10 years, then a challenge from your coach.</li>
               <li><strong>3. Your options</strong>An alignment report, five career options including freelance and emerging niches, live job searches and a tailored CV to download.</li>
             </ul>
-            <label class="cc-check"><input type="checkbox" id="cc-consent"><span>I understand that the information I share will be processed by an AI service to create my profile, report and CV, that Bespoke Vista doesn't store it, and that my progress is saved only in this browser until I delete it. <a href="privacy.html">Privacy notice</a></span></label>
+            <label class="cc-check"><input type="checkbox" id="cc-consent"><span>I understand that the information I share will be processed by an AI service{" (Claude, from Anthropic, in the United States)" if CAREER_COACH_API else ""} to create my profile, report and CV, that Bespoke Vista doesn't store it, and that my progress is saved only in this browser until I delete it. <a href="privacy.html">Privacy notice</a></span></label>
             <label class="cc-check"><input type="checkbox" id="cc-age"><span>I am 16 or over.</span></label>
+            <div class="cc-note">
+              <ul>
+                <li><strong>Only share what you're comfortable with.</strong> Please leave out details such as religion, ethnicity, sexuality or health conditions unless you want them considered.</li>
+                <li><strong>On a shared or public computer,</strong> click Start again when you finish, so the next person can't see your answers.</li>
+                <li><strong>If you're struggling,</strong> you don't have to work it out alone. Talk to your GP, call NHS 111, or call Samaritans free on <a href="tel:116123">116 123</a>, any time.</li>
+              </ul>
+            </div>
             <div class="cc-actions"><button type="button" class="btn btn-ember cc-begin" disabled>Start my assessment {ARR}</button></div>
             <div class="cc-resume" hidden>
               <span><strong>Welcome back.</strong> Your answers are saved in this browser.</span>
@@ -3324,6 +3331,7 @@ career = f"""    <section class="page-hero">
             <h2 id="cc-h-questions">Coaching questions.</h2>
             <div class="cc-health">
               <label class="cc-check"><input type="checkbox" id="cc-health"><span><strong>Include the optional health and wellbeing questions.</strong> They help your coach check that your options are sustainable for you. By ticking this you give explicit consent for this information to be processed for your report.</span></label>
+              <p class="small muted" style="margin:8px 0 0">Your coach can't give medical advice. If you're struggling, talk to your GP, call NHS 111, or call Samaritans free on <a href="tel:116123">116 123</a>.</p>
             </div>
             <div class="cc-q-top"><span class="cc-q-count">Part 1</span><button type="button" class="linklike cc-reset">Start again</button></div>
             <div class="cc-q-progress" aria-hidden="true"><span></span></div>
