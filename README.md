@@ -19,6 +19,7 @@ subscriptions, UK-led managed teams in Lahore, training, and the DojoOS product.
 | `pmo-in-a-box.html` | Landing page for the PMO-in-a-Box service |
 | `websites-apps.html` | Websites, Apps and Content: Member Portal (the app built for EmptyHands, £99–£299/month), Business Website (from £1,495), Website Care (£49/month), Content Creation (£295–£995/month), EmptyHands case study and request form |
 | `virtual-consultancy.html` | Virtual Consultancy: £950 two-week work-package trial and monthly plans (Essentials £1,450, Professional £2,950, Partner £5,450), with a trial/plan request form |
+| `career-coach.html` | Free Career Coach for individuals: profile from CV or LinkedIn PDF, coaching questions, coach's challenge, alignment report with five career options, and a tailored CV (PDF or Word). Runs in preview mode until the API in `worker/` is deployed: see `docs/CAREER-COACH.md` |
 | `privacy.html` | Privacy notice (draft: have it reviewed); updates itself when analytics or a form endpoint are configured |
 | `services.html`, `managed-teams.html` (Delivery Model), `contact.html`, `ai-scorecard.html` | Supporting pages |
 | `about.html`, `case-studies.html`, `insights.html` | Background pages |
@@ -32,7 +33,7 @@ See `docs/REVIEW-AND-CHANGELOG.md` for the full review, commercial assessment, Q
 `BASE_URL`, `CONTACT_EMAIL`, `BOOKING_URL` (Microsoft Bookings), `FORM_ENDPOINT` (Power Automate HTTP trigger or Formspree),
 `GA4_ID`, `CLARITY_ID`, `COMPANY_NUMBER`, `REGISTERED_OFFICE`, `LAHORE_ADDRESS`, `LINKEDIN_URL`, and
 `PAY_LINKS` (Stripe Payment Links per plan: a filled-in link turns that plan's button into "Subscribe"), `TRIAL_BOOKING_URL` and `SUBSCRIBE_URLS` (optional Bookings or Stripe Payment Links for Virtual Consultancy; blank uses the on-page request form),
-`SHOW_EXTRA_OFFERS` (off: hides Executive AI Intelligence, AI Advisory, the Fractional Adviser and further managed services),
+`CAREER_COACH_API` (address of the deployed Career Coach API; blank runs the Career Coach in preview mode), `SHOW_EXTRA_OFFERS` (off: hides Executive AI Intelligence, AI Advisory, the Fractional Adviser and further managed services),
 `SHOW_OWNER_PLACEHOLDERS` (off by default; switch on to see every missing item marked), `VAT_REGISTERED`, `FOUNDING_PLACES` and `PRIVACY_UPDATED`.
 
 ## Scorecards
