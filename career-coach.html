@@ -18,7 +18,11 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
+  <link rel="manifest" href="career-coach.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Career Coach">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -58,6 +62,10 @@
         <h1>Find work that fits <em class="ember">the life you want.</em></h1>
         <p class="lead">A guided career assessment that reads your CV or LinkedIn profile, asks the questions a good coach would ask, challenges you where your plans and goals don't line up, then shows you real career options and builds a tailored CV.</p>
         <p class="hero-note">About 25 minutes. Save and come back any time. No sign-up.</p>
+        <div class="cc-install" hidden>
+          <button type="button" class="btn btn-primary btn-sm cc-install-btn" hidden>Install the Career Coach app</button>
+          <p class="cc-install-ios small" hidden><strong>Use it like an app:</strong> tap the Share button in Safari, then <strong>Add to Home Screen</strong>.</p>
+        </div>
       </div>
     </section>
 
@@ -330,5 +338,6 @@
 
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/career-coach.js" defer></script>
+  <script src="assets/js/career-coach-app.js" defer></script>
 </body>
 </html>

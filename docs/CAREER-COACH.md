@@ -106,3 +106,21 @@ The Career Coach processes CVs, career history and, if the visitor opts in, heal
 - Tailoring a CV to one specific job advert, and cover letters (the "anything to emphasise" box can take a pasted advert in the meantime).
 - Accounts, saving across devices, payments and paid tiers.
 - Emailing the report. Visitors save it as a PDF instead.
+
+## Web app
+
+The Career Coach installs as its own app ("Career Coach") on phones, tablets and computers.
+
+- **Chrome, Edge and Android:** an **Install the Career Coach app** button appears under the introduction (or use the install icon in the address bar).
+- **iPhone and iPad:** Safari shows a short note: tap Share, then **Add to Home Screen**.
+
+How it works:
+
+| File | What it does |
+|---|---|
+| `career-coach.webmanifest` | App name, icons, colours and start page. Written by `build.py`. |
+| `career-coach-sw.js` | Service worker that keeps the page and its files on the device, so the app opens without a connection. Written by `build.py` from `assets/js/career-coach-sw.template.js`. |
+| `assets/js/career-coach-app.js` | Registers the service worker and shows the install button or the iPhone steps. |
+| `assets/img/cc-maskable-*.png` | App icons with a safe margin for phones that crop icons into circles. |
+
+The service worker only covers the Career Coach page, never caches calls to the Career Coach API, and gets a new cache name whenever a cached file changes, so updates reach people after their next visit. The AI steps still need a connection; saved progress stays available offline.

@@ -222,3 +222,10 @@
   #cc-print .cc-areas { grid-template-columns: 1fr 1fr; }
   @page { margin: 14mm; }
 }
+
+/* Web app: install prompt in the hero, and a tidier view when opened as an installed app */
+.cc-install { margin-top: 18px; }
+.cc-install-ios { margin: 0; max-width: 520px; }
+.cc-standalone .page-hero { padding-top: 32px; padding-bottom: 24px; }
+.cc-standalone .page-hero .lead { display: none; }
+@media print { .cc-install { display: none !important; } }

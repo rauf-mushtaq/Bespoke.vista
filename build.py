@@ -254,7 +254,8 @@ HONEYPOT = ('<div class="hp" aria-hidden="true"><label>Leave this field empty'
             '<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>')
 
 
-def page(filename, title, description, body, schema=None, full_title=None, css=(), js=(), sticky=True):
+def page(filename, title, description, body, schema=None, full_title=None, css=(), js=(), sticky=True,
+         manifest="site.webmanifest", app_head=""):
     full = full_title or (f"{SITE} | {TAGLINE}" if filename == "index.html" else f"{title} | {SITE}")
     url = BASE_URL + ("" if filename == "index.html" else filename)
     graphs = list(schema or [])
@@ -289,8 +290,8 @@ def page(filename, title, description, body, schema=None, full_title=None, css=(
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="manifest" href="{manifest}">
+{app_head}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -3246,6 +3247,10 @@ career = f"""    <section class="page-hero">
         <h1>Find work that fits <em class="ember">the life you want.</em></h1>
         <p class="lead">A guided career assessment that reads your CV or LinkedIn profile, asks the questions a good coach would ask, challenges you where your plans and goals don't line up, then shows you real career options and builds a tailored CV.</p>
         <p class="hero-note">About 25 minutes. Save and come back any time. No sign-up.</p>
+        <div class="cc-install" hidden>
+          <button type="button" class="btn btn-primary btn-sm cc-install-btn" hidden>Install the Career Coach app</button>
+          <p class="cc-install-ios small" hidden><strong>Use it like an app:</strong> tap the Share button in Safari, then <strong>Add to Home Screen</strong>.</p>
+        </div>
       </div>
     </section>
 
@@ -3434,7 +3439,12 @@ career = f"""    <section class="page-hero">
 page("career-coach.html", "Career Coach",
      "Free career coaching assessment: build a profile from your CV or LinkedIn, answer honest coaching questions, see career options matched to your goals, and download a tailored CV.",
      career, full_title="Free Career Coach and CV Builder | Bespoke Vista",
-     css=["assets/css/career-coach.css"], js=["assets/js/career-coach.js"], sticky=False,
+     css=["assets/css/career-coach.css"], js=["assets/js/career-coach.js", "assets/js/career-coach-app.js"], sticky=False,
+     manifest="career-coach.webmanifest",
+     app_head=('  <meta name="apple-mobile-web-app-capable" content="yes">\n'
+               '  <meta name="mobile-web-app-capable" content="yes">\n'
+               '  <meta name="apple-mobile-web-app-title" content="Career Coach">\n'
+               '  <meta name="apple-mobile-web-app-status-bar-style" content="default">\n'),
      schema=[{"@type": "WebApplication", "name": "Bespoke Vista Career Coach", "applicationCategory": "BusinessApplication",
               "operatingSystem": "Any", "url": BASE_URL + "career-coach.html", "isAccessibleForFree": True,
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}},
@@ -3552,3 +3562,46 @@ with open("sitemap.xml", "w", encoding="utf-8") as _f:
 with open("robots.txt", "w", encoding="utf-8") as _f:
     _f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
 print("wrote 404.html, sitemap.xml, robots.txt")
+
+
+# ============================================================== CAREER COACH WEB APP
+# The Career Coach installs as its own app: a manifest plus a service worker that keeps the
+# page and its files on the device, so the app opens without a connection. The AI steps still
+# need a connection. The cache name changes whenever a cached file changes, so updates reach users.
+import hashlib as _hashlib
+CC_APP_FILES = ["career-coach.html", "assets/css/styles.css", "assets/css/career-coach.css",
+                "assets/js/main.js", "assets/js/career-coach.js", "assets/js/career-coach-app.js",
+                "assets/img/logo.png", "assets/img/logo@2x.png", "assets/img/favicon.png",
+                "assets/img/icon-192.png", "assets/img/cc-maskable-192.png", "assets/img/cc-maskable-512.png"]
+if not CAREER_COACH_API:
+    CC_APP_FILES.append("assets/js/career-coach-demo.js")
+_h = _hashlib.sha256()
+for _f in CC_APP_FILES:
+    _h.update(Path(_f).read_bytes())
+_cc_version = _h.hexdigest()[:12]
+with open("career-coach.webmanifest", "w", encoding="utf-8") as _f:
+    json.dump({
+        "id": "/career-coach.html",
+        "name": "Bespoke Vista Career Coach",
+        "short_name": "Career Coach",
+        "description": "A free guided career assessment: your profile, honest coaching questions, career options and a tailored CV.",
+        "start_url": "career-coach.html#coach",
+        "scope": "career-coach",
+        "display": "standalone",
+        "orientation": "any",
+        "lang": "en-GB",
+        "theme_color": "#F7F3EE",
+        "background_color": "#F6F3EE",
+        "categories": ["education", "productivity", "business"],
+        "icons": [
+            {"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "assets/img/cc-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+            {"src": "assets/img/cc-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }, _f, indent=2)
+    _f.write("\n")
+_sw = Path("assets/js/career-coach-sw.template.js").read_text(encoding="utf-8")
+_sw = _sw.replace("__VERSION__", _cc_version).replace("__FILES__", json.dumps(CC_APP_FILES))
+Path("career-coach-sw.js").write_text(_sw, encoding="utf-8")
+print("wrote career-coach.webmanifest, career-coach-sw.js (" + _cc_version + ")")
