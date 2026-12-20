@@ -77,7 +77,7 @@ EMPTYHANDS_APP_URL = "https://emptyhands.co.uk/our-app.html"
 # (the Firebase function in firebase/, see docs/CAREER-COACH.md), e.g.
 # "https://europe-west2-<your-project-id>.cloudfunctions.net/careerCoach". While empty, the Career Coach
 # runs in preview mode with sample results for a fictional person.
-CAREER_COACH_API = ""
+CAREER_COACH_API = "https://europe-west2-bespoke-vista.cloudfunctions.net/careerCoach"
 
 # Older offers outside the six core services are hidden from public pages.
 # Switch to True to show the Executive AI Intelligence briefing on Insights, its contact topics,
